@@ -1,0 +1,19 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    font-family: "Inter", system-ui, sans-serif;
+    background:
+      radial-gradient(ellipse 75% 45% at 50% -15%, rgba(16, 185, 129, 0.10), transparent),
+      #080c0f;
+    min-height: 100vh;
+  }
+}
+
+.card {
+  background: rgba(13, 19, 24, 0.9);
+  border: 1px solid rgba(148, 163, 184, 0.14);
+  border-radius: 14px;
+}

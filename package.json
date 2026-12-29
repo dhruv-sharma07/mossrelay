@@ -1,0 +1,39 @@
+{
+  "name": "mossrelay",
+  "version": "1.0.0",
+  "description": "Sub-200ms local-first Long-Horizon Incident & Operations Agent with persistent memory, decision DAG, and seamless interruption recovery — built for Moss Inference Hackathon 2027.",
+  "type": "module",
+  "license": "MIT",
+  "author": "Dhruv Sharma <dhruvsharma71105@gmail.com>",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/dhruv-sharma07/mossrelay.git"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "vitest run",
+    "bench": "npm run build && node dist/bench.js",
+    "dev:web": "npm --prefix web run dev",
+    "build:web": "npm --prefix web run build"
+  },
+  "keywords": [
+    "moss",
+    "moss-inference",
+    "long-horizon-agents",
+    "low-latency",
+    "semantic-search",
+    "checkpointing",
+    "interruption-recovery",
+    "ai-agents"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "typescript": "^5.7.2",
+    "vitest": "^2.1.8"
+  }
+}
