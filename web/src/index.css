@@ -2,18 +2,51 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --stone: #edf0eb;
+  --panel: #fafbf9;
+  --inset: #e4e8e1;
+  --moss: #183d2e;
+  --moss-mid: #275e48;
+  --copper: #a64d14;
+  --copper-tint: #fbf1ea;
+  --ink: #1e2421;
+  --muted: #56605a;
+  --line: #c9d0c6;
+}
+
 @layer base {
   body {
-    font-family: "Inter", system-ui, sans-serif;
-    background:
-      radial-gradient(ellipse 75% 45% at 50% -15%, rgba(16, 185, 129, 0.10), transparent),
-      #080c0f;
+    font-family: "DM Sans", system-ui, -apple-system, sans-serif;
+    background: var(--stone);
+    color: var(--ink);
     min-height: 100vh;
+  }
+
+  code, pre, .font-mono {
+    font-family: "DM Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-variant-numeric: tabular-nums;
   }
 }
 
-.card {
-  background: rgba(13, 19, 24, 0.9);
-  border: 1px solid rgba(148, 163, 184, 0.14);
-  border-radius: 14px;
+.instrument {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+
+.rail-line {
+  position: relative;
+}
+.rail-line::before {
+  content: "";
+  position: absolute;
+  left: 11px;
+  top: 26px;
+  bottom: -14px;
+  width: 2px;
+  background: var(--line);
+}
+.rail-line:last-child::before {
+  display: none;
 }

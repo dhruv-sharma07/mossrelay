@@ -7,59 +7,49 @@ import {
 } from "@mossrelay/index";
 import type { QueryResult, ScenarioDefinition, WorkflowStep } from "@mossrelay/types";
 import {
-  AlertTriangle,
-  CheckCircle2,
-  Clock,
-  Code2,
-  Database,
   Download,
   ExternalLink,
-  GitBranch,
-  History,
   Play,
   RotateCcw,
   Search,
-  ShieldAlert,
-  ShieldCheck,
   Undo2,
-  Zap,
 } from "lucide-react";
 
 type PanelTab = "ledger" | "checkpoints" | "memory" | "sdk";
 
 const STATUS_META: Record<
   WorkflowStep["status"],
-  { label: string; cls: string; dot: string }
+  { label: string; dot: string; text: string }
 > = {
   pending: {
-    label: "Pending",
-    cls: "bg-slate-800/80 text-slate-300 border-slate-700",
-    dot: "bg-slate-500",
+    label: "pending",
+    dot: "bg-[#fafbf9] border-2 border-[#8c968e]",
+    text: "text-[#56605a]",
   },
   running: {
-    label: "Running",
-    cls: "bg-sky-500/15 text-sky-300 border-sky-500/30",
-    dot: "bg-sky-400 animate-pulse",
+    label: "running",
+    dot: "bg-[#1f6feb] border-2 border-[#1f6feb]",
+    text: "text-[#1f6feb]",
   },
   completed: {
-    label: "Completed",
-    cls: "bg-emerald-500/15 text-emerald-300 border-emerald-500/30",
-    dot: "bg-emerald-400",
+    label: "done",
+    dot: "bg-[#183d2e] border-2 border-[#183d2e]",
+    text: "text-[#183d2e]",
   },
   invalidated: {
-    label: "Invalidated",
-    cls: "bg-amber-500/15 text-amber-300 border-amber-500/35",
-    dot: "bg-amber-400",
+    label: "invalidated",
+    dot: "bg-[#a64d14] border-2 border-[#a64d14]",
+    text: "text-[#a64d14]",
   },
   blocked_approval: {
-    label: "Needs Approval",
-    cls: "bg-rose-500/15 text-rose-300 border-rose-500/35",
-    dot: "bg-rose-400",
+    label: "approval req.",
+    dot: "bg-[#b42318] border-2 border-[#b42318]",
+    text: "text-[#b42318]",
   },
   skipped: {
-    label: "Skipped",
-    cls: "bg-slate-800/60 text-slate-400 border-slate-700",
-    dot: "bg-slate-600",
+    label: "skipped",
+    dot: "bg-[#c9d0c6] border-2 border-[#c9d0c6]",
+    text: "text-[#56605a]",
   },
 };
 
@@ -163,161 +153,113 @@ export default function App() {
 
   return (
     <div className="min-h-screen flex flex-col">
-      {/* Header */}
-      <header className="sticky top-0 z-30 border-b border-slate-800/80 bg-[#080C0F]/85 backdrop-blur-md">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      {/* Hardware Console Top Bar */}
+      <header className="bg-[#183d2e] text-[#f3f6f2]">
+        <div className="max-w-7xl mx-auto px-5 h-14 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-lg bg-emerald-500/15 border border-emerald-400/35 flex items-center justify-center">
-              <Zap className="w-5 h-5 text-emerald-400" />
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="font-bold text-white tracking-tight">MossRelay</span>
-                <span className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-300 border border-emerald-500/30">
-                  local-hybrid · &lt;10ms
-                </span>
-              </div>
-              <p className="text-[11px] text-slate-400 hidden sm:block">
-                Long-Horizon Agent with Checkpoints, Decision DAG &amp; Selective Interrupt Recovery
-              </p>
-            </div>
+            <span className="font-bold tracking-tight text-[16px]">mossrelay</span>
+            <span className="text-[#9cb8aa] text-[12px] font-mono hidden sm:inline">
+              / durable ops runtime · local-hybrid
+            </span>
           </div>
-
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-4 text-[12px]">
             <a
               href="https://moss.dev/"
               target="_blank"
               rel="noreferrer"
-              className="hidden md:inline-flex items-center gap-1 text-xs text-slate-400 hover:text-emerald-300 px-2.5 py-1.5"
+              className="hidden md:inline-flex items-center gap-1 text-[#c6d8cf] hover:text-white"
             >
-              Built for Moss <ExternalLink className="w-3 h-3" />
+              Moss Inference <ExternalLink className="w-3 h-3" />
             </a>
             <a
               href="https://github.com/dhruv-sharma07/mossrelay"
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-800 border border-slate-700 text-slate-200"
+              className="font-mono text-white underline decoration-[#6e9482] underline-offset-4 hover:decoration-white"
             >
-              <Code2 className="w-3.5 h-3.5 text-emerald-400" />
-              GitHub
+              github/mossrelay
             </a>
           </div>
         </div>
       </header>
 
-      <main className="max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 flex-1 space-y-5">
-        {/* Scenario Switcher + Corpus Scale */}
-        <section className="flex flex-col lg:flex-row gap-3 items-stretch lg:items-center justify-between">
-          <div className="flex flex-wrap gap-2">
+      {/* Scenario & Index Control Strip */}
+      <div className="bg-[#e4e8e1] border-b border-[#c9d0c6]">
+        <div className="max-w-7xl mx-auto px-5 py-2.5 flex flex-col lg:flex-row gap-3 items-stretch lg:items-center justify-between">
+          <div className="flex flex-wrap gap-1.5">
             {SCENARIOS.map((sc, idx) => (
               <button
                 key={sc.id}
                 type="button"
                 onClick={() => setScenarioIdx(idx)}
-                className={`text-left px-3.5 py-2.5 rounded-xl border transition-all ${
+                className={`px-3 py-1.5 rounded-[4px] text-[12.5px] font-medium transition-colors border ${
                   scenarioIdx === idx
-                    ? "bg-emerald-500/10 border-emerald-400/50 text-white"
-                    : "bg-[#0D1318] border-slate-800 text-slate-400 hover:text-slate-200"
+                    ? "bg-[#183d2e] text-white border-[#183d2e]"
+                    : "bg-[#fafbf9] text-[#1e2421] border-[#c9d0c6] hover:border-[#183d2e]"
                 }`}
               >
-                <div className="text-[10px] font-mono uppercase tracking-wider text-emerald-400">
+                <span className="font-mono text-[10px] mr-1.5 opacity-75">
                   {sc.badge}
-                </div>
-                <div className="text-xs font-semibold mt-0.5">{sc.title}</div>
+                </span>
+                {sc.title}
               </button>
             ))}
           </div>
 
-          <div className="flex items-center gap-2 text-xs">
-            <span className="text-slate-500">Index size:</span>
+          <div className="inline-flex items-center rounded-[4px] border border-[#b4beb1] bg-[#fafbf9] p-0.5 self-start lg:self-auto text-[11.5px] font-mono">
             <button
               type="button"
               onClick={() => setCorpusScale("seed")}
-              className={`px-2.5 py-1.5 rounded-lg font-mono border ${
-                corpusScale === "seed"
-                  ? "bg-emerald-500/15 border-emerald-400/40 text-emerald-200"
-                  : "border-slate-800 text-slate-400"
+              className={`px-2.5 py-1 rounded-[3px] ${
+                corpusScale === "seed" ? "bg-[#183d2e] text-white" : "text-[#56605a]"
               }`}
             >
-              12 curated
+              12 docs
             </button>
             <button
               type="button"
               onClick={() => setCorpusScale("1200")}
-              className={`px-2.5 py-1.5 rounded-lg font-mono border ${
-                corpusScale === "1200"
-                  ? "bg-emerald-500/15 border-emerald-400/40 text-emerald-200"
-                  : "border-slate-800 text-slate-400"
+              className={`px-2.5 py-1 rounded-[3px] ${
+                corpusScale === "1200" ? "bg-[#183d2e] text-white" : "text-[#56605a]"
               }`}
             >
               1,200 docs
             </button>
           </div>
-        </section>
+        </div>
+      </div>
 
-        {/* Measured Telemetry Strip */}
+      <main className="max-w-7xl w-full mx-auto px-5 py-5 flex-1 space-y-5">
+        {/* Single Monospace Timing Readout Strip */}
         {state && (
-          <section className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+          <section className="instrument flex flex-wrap divide-x divide-[#c9d0c6]">
             {[
-              {
-                label: "Retrieval p50",
-                value: `${stats.p50.toFixed(2)} ms`,
-                sub: "SLA < 10.0 ms",
-                accent: "text-emerald-300",
-              },
-              {
-                label: "Retrieval p95",
-                value: `${stats.p95.toFixed(2)} ms`,
-                sub: `${rt?.adapter.corpusSize ?? 0} indexed docs`,
-                accent: stats.p95 < 10 ? "text-emerald-300" : "text-amber-300",
-              },
-              {
-                label: "Checkpoint p95",
-                value: `${stats.ckP95.toFixed(2)} ms`,
-                sub: `${state.checkpoints.length} snapshots`,
-                accent: "text-sky-300",
-              },
-              {
-                label: "Interrupt Recovery",
-                value: `${stats.lastRecovery.toFixed(2)} ms`,
-                sub: `${state.metrics.totalInterrupts} event(s)`,
-                accent: "text-amber-300",
-              },
-              {
-                label: "Calls Avoided",
-                value: `${state.metrics.redundantCallsAvoided}`,
-                sub: "preserved on interrupt",
-                accent: "text-emerald-300",
-              },
-              {
-                label: "Safety & Secrets",
-                value: `${state.metrics.blockedActions}/${state.metrics.secretsRedacted}`,
-                sub: "blocked / redacted",
-                accent: "text-rose-300",
-              },
-            ].map((k) => (
-              <div key={k.label} className="card p-3.5">
-                <div className="text-[11px] text-slate-400">{k.label}</div>
-                <div className={`text-xl font-bold font-mono mt-0.5 ${k.accent}`}>
-                  {k.value}
-                </div>
-                <div className="text-[10px] text-slate-500 mt-0.5">{k.sub}</div>
+              ["ret p50", `${stats.p50.toFixed(2)} ms`, "text-[#183d2e]"],
+              ["ret p95", `${stats.p95.toFixed(2)} ms`, stats.p95 < 10 ? "text-[#183d2e]" : "text-[#a64d14]"],
+              ["ckpt p95", `${stats.ckP95.toFixed(2)} ms`, "text-[#1e2421]"],
+              ["recovery", `${stats.lastRecovery.toFixed(2)} ms`, "text-[#a64d14]"],
+              ["calls saved", `${state.metrics.redundantCallsAvoided}`, "text-[#183d2e]"],
+              ["blocked / redacted", `${state.metrics.blockedActions} / ${state.metrics.secretsRedacted}`, "text-[#1e2421]"],
+            ].map(([label, val, cls]) => (
+              <div key={label} className="px-4 py-3 flex-1 min-w-[125px]">
+                <div className="text-[10.5px] font-mono uppercase text-[#56605a]">{label}</div>
+                <div className={`text-[18px] font-mono font-medium mt-0.5 ${cls}`}>{val}</div>
               </div>
             ))}
           </section>
         )}
 
-        {/* Main 2-Column Workbench */}
+        {/* Main Split Workbench */}
         {state && (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-            {/* Left: Workflow Steps + Interrupt Console */}
+            {/* Left: Connected Vertical Checkpoint Rail + Interrupt Strip */}
             <div className="lg:col-span-7 space-y-4">
-              <div className="card p-4 flex flex-wrap items-center justify-between gap-3">
+              <div className="flex flex-wrap items-center justify-between gap-3 pb-2 border-b border-[#c9d0c6]">
                 <div className="min-w-0">
-                  <div className="text-[11px] text-slate-400 uppercase tracking-wider font-mono">
-                    Durable Workflow · {stats.completed}/{state.steps.length} Complete
+                  <div className="text-[11px] font-mono text-[#56605a]">
+                    RUN · {stats.completed}/{state.steps.length} STEPS · {rt?.adapter.corpusSize ?? 0} INDEXED DOCS
                   </div>
-                  <p className="text-xs text-slate-300 mt-0.5 truncate max-w-md">
+                  <p className="text-[14px] font-medium text-[#1e2421] mt-0.5 truncate max-w-lg">
                     {state.goal}
                   </p>
                 </div>
@@ -326,15 +268,15 @@ export default function App() {
                     type="button"
                     disabled={!nextRunnable}
                     onClick={handleRunNext}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold bg-emerald-500 hover:bg-emerald-400 disabled:bg-slate-800 disabled:text-slate-500 text-slate-950 transition-colors"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[4px] text-[12.5px] font-semibold bg-[#183d2e] hover:bg-[#275e48] disabled:bg-[#c9d0c6] disabled:text-[#56605a] text-white transition-colors"
                   >
                     <Play className="w-3.5 h-3.5" />
-                    {nextRunnable ? `Run ${nextRunnable.id}` : "All Done"}
+                    {nextRunnable ? `Execute ${nextRunnable.id}` : "Complete"}
                   </button>
                   <button
                     type="button"
                     onClick={() => initRuntime(scenario, corpusScale)}
-                    className="inline-flex items-center gap-1 px-2.5 py-2 rounded-lg text-xs border border-slate-700 text-slate-300 hover:text-white"
+                    className="inline-flex items-center gap-1 px-2.5 py-2 rounded-[4px] text-[12.5px] border border-[#b4beb1] bg-[#fafbf9] hover:border-[#183d2e] text-[#1e2421]"
                   >
                     <RotateCcw className="w-3.5 h-3.5" />
                     Reset
@@ -342,107 +284,96 @@ export default function App() {
                 </div>
               </div>
 
-              {/* Steps List */}
-              <div className="space-y-2.5">
+              {/* Connected Vertical Step Rail */}
+              <ol className="space-y-3 list-none p-0 m-0">
                 {state.steps.map((step) => {
                   const meta = STATUS_META[step.status];
                   return (
-                    <div key={step.id} className="card p-4 space-y-2.5">
-                      <div className="flex flex-wrap items-center gap-2 justify-between">
-                        <div className="flex items-center gap-2.5 min-w-0">
-                          <span className="font-mono text-xs font-bold px-2 py-0.5 rounded bg-slate-800 text-slate-200 border border-slate-700">
-                            {step.id}
-                          </span>
-                          <span className="text-sm font-semibold text-white truncate">
-                            {step.title}
-                          </span>
-                        </div>
-                        <span
-                          className={`inline-flex items-center gap-1.5 text-[11px] font-medium px-2 py-0.5 rounded-full border ${meta.cls}`}
-                        >
-                          <span className={`w-1.5 h-1.5 rounded-full ${meta.dot}`} />
-                          {meta.label}
-                        </span>
-                      </div>
-
-                      <div className="font-mono text-[11px] text-slate-400 bg-[#080C0F] border border-slate-800/80 rounded-lg px-3 py-1.5 overflow-x-auto">
-                        $ {step.command}
-                      </div>
-
-                      <div className="flex flex-wrap items-center gap-2 text-[11px] text-slate-500">
-                        <span className="inline-flex items-center gap-1">
-                          <GitBranch className="w-3 h-3" />
-                          deps: {step.dependsOn.length ? step.dependsOn.join(", ") : "root"}
-                        </span>
-                        <span>·</span>
-                        <span>risk: {step.risk}</span>
-                        {step.contentHash && (
-                          <>
-                            <span>·</span>
-                            <span className="font-mono text-slate-400">
-                              #{step.contentHash}
+                    <li key={step.id} className="rail-line pl-9 relative">
+                      <span
+                        className={`absolute left-[5px] top-[14px] w-3.5 h-3.5 rounded-full z-10 ${meta.dot}`}
+                        aria-hidden="true"
+                      />
+                      <div className="instrument p-3.5 space-y-2">
+                        <div className="flex flex-wrap items-baseline justify-between gap-2">
+                          <div className="flex items-baseline gap-2 min-w-0">
+                            <span className="font-mono text-[11.5px] font-medium text-[#56605a]">
+                              {step.id}
                             </span>
-                          </>
-                        )}
-                        {step.latency && (
-                          <span className="ml-auto font-mono text-emerald-300">
-                            ret {step.latency.retrievalMs.toFixed(2)}ms · tot{" "}
-                            {step.latency.totalMs.toFixed(2)}ms
+                            <span className="text-[14px] font-semibold text-[#1e2421] truncate">
+                              {step.title}
+                            </span>
+                          </div>
+                          <span className={`font-mono text-[11px] uppercase ${meta.text}`}>
+                            {meta.label}
                           </span>
-                        )}
-                      </div>
-
-                      {step.invalidatedReason && (
-                        <div className="text-xs text-amber-300 bg-amber-500/10 border border-amber-500/30 rounded-lg px-3 py-2 flex items-start gap-2">
-                          <AlertTriangle className="w-3.5 h-3.5 mt-0.5 shrink-0" />
-                          <span>{step.invalidatedReason}</span>
                         </div>
-                      )}
 
-                      {step.rationale && step.status !== "invalidated" && (
-                        <p className="text-xs text-slate-300 leading-relaxed">
-                          {step.rationale}
-                        </p>
-                      )}
+                        <div className="font-mono text-[11.5px] bg-[#edf0eb] border border-[#d6dcd3] rounded-[3px] px-2.5 py-1.5 text-[#1e2421] overflow-x-auto">
+                          $ {step.command}
+                        </div>
 
-                      {step.evidenceSnippets.length > 0 && (
-                        <div className="flex flex-wrap gap-1.5 pt-1">
-                          {step.evidenceSnippets.map((ev) => (
-                            <span
-                              key={ev.id}
-                              className="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-300 border border-emerald-500/20"
-                              title={ev.text}
+                        <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono text-[#56605a]">
+                          <span>deps:{step.dependsOn.length ? step.dependsOn.join(",") : "root"}</span>
+                          <span>·</span>
+                          <span>risk:{step.risk}</span>
+                          {step.contentHash && <span>· #{step.contentHash}</span>}
+                          {step.latency && (
+                            <span className="ml-auto text-[#183d2e]">
+                              ret {step.latency.retrievalMs.toFixed(2)}ms / tot {step.latency.totalMs.toFixed(2)}ms
+                            </span>
+                          )}
+                        </div>
+
+                        {step.invalidatedReason && (
+                          <div className="text-[12px] text-[#a64d14] bg-[#fbf1ea] border-l-2 border-[#a64d14] px-3 py-1.5">
+                            {step.invalidatedReason}
+                          </div>
+                        )}
+
+                        {step.rationale && step.status !== "invalidated" && (
+                          <p className="text-[12.5px] text-[#3f4742] leading-relaxed">
+                            {step.rationale}
+                          </p>
+                        )}
+
+                        {step.evidenceSnippets.length > 0 && (
+                          <div className="flex flex-wrap gap-1.5">
+                            {step.evidenceSnippets.map((ev) => (
+                              <span
+                                key={ev.id}
+                                className="font-mono text-[10.5px] px-1.5 py-0.5 bg-[#e6eee9] text-[#183d2e] rounded-[3px]"
+                                title={ev.text}
+                              >
+                                {ev.id} ({ev.score.toFixed(2)})
+                              </span>
+                            ))}
+                          </div>
+                        )}
+
+                        {step.status === "blocked_approval" && (
+                          <div className="pt-1 flex justify-end">
+                            <button
+                              type="button"
+                              onClick={() => handleApprove(step.id)}
+                              className="px-3 py-1 rounded-[4px] text-[12px] font-semibold bg-[#b42318] hover:bg-[#912018] text-white"
                             >
-                              {ev.id} ({ev.score.toFixed(2)})
-                            </span>
-                          ))}
-                        </div>
-                      )}
-
-                      {step.status === "blocked_approval" && (
-                        <div className="pt-1 flex justify-end">
-                          <button
-                            type="button"
-                            onClick={() => handleApprove(step.id)}
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-rose-500/20 hover:bg-rose-500/30 text-rose-200 border border-rose-500/40"
-                          >
-                            <ShieldCheck className="w-3.5 h-3.5" />
-                            Approve &amp; Execute {step.id}
-                          </button>
-                        </div>
-                      )}
-                    </div>
+                              Approve &amp; execute {step.id}
+                            </button>
+                          </div>
+                        )}
+                      </div>
+                    </li>
                   );
                 })}
-              </div>
+              </ol>
 
-              {/* Mid-Flight Interrupt Injector */}
-              <div className="card p-4 border-amber-500/30 space-y-3">
-                <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2 text-xs font-semibold text-amber-300">
-                    <ShieldAlert className="w-4 h-4" />
-                    Mid-Flight Interrupt &amp; Selective DAG Invalidation
-                  </div>
+              {/* Copper-Ruled Interrupt Injector */}
+              <div className="instrument border-l-4 border-l-[#a64d14] p-4 space-y-2.5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-[12.5px] font-semibold text-[#a64d14]">
+                    Mid-Flight Interrupt &amp; Selective Invalidation
+                  </span>
                   <button
                     type="button"
                     onClick={() =>
@@ -450,117 +381,106 @@ export default function App() {
                         `${scenario.suggestedInterrupt.constraint} (debug key sk-demo1234567890abcdef)`
                       )
                     }
-                    className="text-[11px] font-mono text-slate-400 hover:text-amber-300 underline"
+                    className="text-[11px] font-mono text-[#56605a] hover:text-[#a64d14] underline"
                   >
-                    + Test secret redaction
+                    + test secret redaction
                   </button>
                 </div>
                 <textarea
                   rows={2}
                   value={interruptInput}
                   onChange={(e) => setInterruptInput(e.target.value)}
-                  className="w-full rounded-lg bg-[#080C0F] border border-slate-700 px-3 py-2 text-xs text-slate-200 outline-none focus:border-amber-400"
+                  className="w-full rounded-[4px] bg-white border border-[#c9d0c6] px-3 py-2 text-[12.5px] text-[#1e2421] focus:outline-none focus:border-[#a64d14]"
                 />
-                <div className="flex items-center justify-between gap-3">
-                  <span className="text-[11px] text-slate-500">
-                    Upserts constraint into hot index &amp; preserves unaffected completed steps.
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-[11.5px] text-[#56605a]">
+                    Upserts constraint into hot index; unaffected completed steps stay intact.
                   </span>
                   <button
                     type="button"
                     onClick={() => handleInterrupt()}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-amber-500 hover:bg-amber-400 text-slate-950 shrink-0"
+                    className="px-3.5 py-1.5 rounded-[4px] text-[12.5px] font-semibold bg-[#a64d14] hover:bg-[#8a3f10] text-white"
                   >
-                    <Zap className="w-3.5 h-3.5" />
-                    Inject Interrupt
+                    Inject interrupt
                   </button>
                 </div>
               </div>
             </div>
 
-            {/* Right: Ledger / Checkpoints / Memory / Live Moss SDK */}
-            <div className="lg:col-span-5 card overflow-hidden">
-              <div className="flex items-center border-b border-slate-800 overflow-x-auto">
+            {/* Right: Tape / Ledger Inspector */}
+            <aside className="lg:col-span-5 instrument overflow-hidden">
+              <div className="flex items-center border-b border-[#c9d0c6] bg-[#edf0eb] overflow-x-auto">
                 {(
                   [
-                    ["ledger", `Ledger (${state.ledger.length})`, History],
-                    ["checkpoints", `Checkpoints (${state.checkpoints.length})`, Clock],
-                    ["memory", "Memory", Database],
-                    ["sdk", "Moss SDK", Code2],
+                    ["ledger", `Ledger (${state.ledger.length})`],
+                    ["checkpoints", `Checkpoints (${state.checkpoints.length})`],
+                    ["memory", "Memory"],
+                    ["sdk", "Moss SDK"],
                   ] as const
-                ).map(([k, lbl, Icon]) => (
+                ).map(([k, lbl]) => (
                   <button
                     key={k}
                     type="button"
                     onClick={() => setPanelTab(k)}
-                    className={`inline-flex items-center gap-1.5 px-3.5 py-3 text-xs font-medium whitespace-nowrap border-b-2 transition-colors ${
+                    className={`px-3.5 py-2.5 text-[12px] whitespace-nowrap border-b-2 transition-colors ${
                       panelTab === k
-                        ? "border-emerald-400 text-emerald-300"
-                        : "border-transparent text-slate-400 hover:text-slate-200"
+                        ? "border-[#183d2e] text-[#183d2e] font-semibold bg-[#fafbf9]"
+                        : "border-transparent text-[#56605a] hover:text-[#1e2421]"
                     }`}
                   >
-                    <Icon className="w-3.5 h-3.5" />
                     {lbl}
                   </button>
                 ))}
               </div>
 
-              <div className="p-4 max-h-[680px] overflow-y-auto space-y-2.5">
+              <div className="p-4 max-h-[680px] overflow-y-auto">
                 {panelTab === "ledger" && (
-                  <>
-                    <div className="flex justify-end pb-1">
+                  <div>
+                    <div className="flex justify-end pb-2.5 border-b border-[#e4e8e1]">
                       <button
                         type="button"
                         onClick={() =>
-                          downloadJson(
-                            `${state.sessionId}-ledger.json`,
-                            rt?.exportState() ?? "{}"
-                          )
+                          downloadJson(`${state.sessionId}-ledger.json`, rt?.exportState() ?? "{}")
                         }
-                        className="inline-flex items-center gap-1.5 text-[11px] font-medium px-2.5 py-1 rounded border border-slate-700 text-slate-300 hover:text-white"
+                        className="inline-flex items-center gap-1.5 text-[11.5px] font-medium px-2.5 py-1 rounded-[4px] border border-[#b4beb1] text-[#1e2421] hover:border-[#183d2e]"
                       >
                         <Download className="w-3 h-3" />
-                        Export Session JSON
+                        Export JSON
                       </button>
                     </div>
-                    {state.ledger.map((entry) => (
-                      <div
-                        key={entry.id}
-                        className="rounded-lg bg-[#080C0F] border border-slate-800/80 p-3 text-xs space-y-1"
-                      >
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="font-mono text-[10px] uppercase text-emerald-400">
-                            #{entry.seq} · {entry.kind.replace("_", " ")}
-                          </span>
-                          <span className="font-mono text-[10px] text-slate-500">
-                            {entry.latencyMs.toFixed(2)} ms
-                          </span>
+                    <div className="divide-y divide-[#e4e8e1]">
+                      {state.ledger.map((entry) => (
+                        <div key={entry.id} className="py-2.5 text-[12px] space-y-0.5">
+                          <div className="flex items-center justify-between font-mono text-[10.5px]">
+                            <span className="text-[#183d2e] uppercase">
+                              #{entry.seq} · {entry.kind.replace("_", " ")}
+                            </span>
+                            <span className="text-[#56605a]">{entry.latencyMs.toFixed(2)} ms</span>
+                          </div>
+                          <div className="font-semibold text-[#1e2421]">{entry.summary}</div>
+                          <div className="text-[11.5px] text-[#56605a]">{entry.detail}</div>
                         </div>
-                        <div className="font-medium text-slate-200">{entry.summary}</div>
-                        <div className="text-[11px] text-slate-400">{entry.detail}</div>
-                      </div>
-                    ))}
-                  </>
+                      ))}
+                    </div>
+                  </div>
                 )}
 
                 {panelTab === "checkpoints" && (
-                  <div className="space-y-2">
+                  <div className="divide-y divide-[#e4e8e1]">
                     {[...state.checkpoints].reverse().map((cp) => (
-                      <div
-                        key={cp.id}
-                        className="rounded-lg bg-[#080C0F] border border-slate-800 p-3 flex items-center justify-between gap-3"
-                      >
+                      <div key={cp.id} className="py-3 flex items-center justify-between gap-3">
                         <div className="min-w-0">
-                          <div className="text-xs font-semibold text-white truncate">
+                          <div className="text-[12.5px] font-semibold text-[#1e2421] truncate">
                             {cp.id} · {cp.label}
                           </div>
-                          <div className="text-[11px] font-mono text-slate-500 mt-0.5">
-                            hash #{cp.hash} · {cp.completedCount} done · {cp.invalidatedCount} inv
+                          <div className="text-[11px] font-mono text-[#56605a] mt-0.5">
+                            #{cp.hash} · {cp.completedCount} done · {cp.invalidatedCount} inv
                           </div>
                         </div>
                         <button
                           type="button"
                           onClick={() => handleRollback(cp.id)}
-                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded text-[11px] font-medium border border-slate-700 text-slate-300 hover:border-emerald-400 hover:text-emerald-300 shrink-0"
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-[4px] text-[11.5px] font-medium border border-[#183d2e] text-[#183d2e] hover:bg-[#183d2e] hover:text-white shrink-0"
                         >
                           <Undo2 className="w-3 h-3" />
                           Restore
@@ -573,18 +493,18 @@ export default function App() {
                 {panelTab === "memory" && (
                   <div className="space-y-3">
                     <div className="relative">
-                      <Search className="w-3.5 h-3.5 text-slate-500 absolute left-2.5 top-1/2 -translate-y-1/2" />
+                      <Search className="w-3.5 h-3.5 text-[#56605a] absolute left-2.5 top-1/2 -translate-y-1/2" />
                       <input
                         value={searchQuery}
                         onChange={(e) => handleSearch(e.target.value)}
-                        placeholder="Query runbooks, postmortems, constraints..."
-                        className="w-full pl-8 pr-3 py-2 rounded-lg text-xs bg-[#080C0F] border border-slate-700 text-slate-200 outline-none focus:border-emerald-400"
+                        placeholder="Query runbooks, postmortems, constraints…"
+                        className="w-full pl-8 pr-3 py-1.5 rounded-[4px] text-[12.5px] bg-white border border-[#b4beb1] text-[#1e2421] focus:outline-none focus:border-[#183d2e]"
                       />
                     </div>
-                    <div className="flex items-center justify-between text-[11px] text-slate-400">
+                    <div className="flex items-center justify-between text-[11.5px] text-[#56605a]">
                       <span>
-                        Hybrid alpha: <code className="text-emerald-300">{alpha.toFixed(1)}</code>{" "}
-                        (0=BM25, 1=vector)
+                        Hybrid alpha: <code className="text-[#183d2e] font-semibold">{alpha.toFixed(1)}</code>{" "}
+                        (0=BM25 · 1=vector)
                       </span>
                       <input
                         type="range"
@@ -593,31 +513,24 @@ export default function App() {
                         step={0.1}
                         value={alpha}
                         onChange={(e) => handleSearch(searchQuery, Number(e.target.value))}
-                        className="w-28 accent-emerald-400"
+                        className="w-28 accent-[#183d2e]"
                       />
                     </div>
                     {searchRes && (
-                      <div className="text-[11px] font-mono text-emerald-300 flex items-center gap-1.5">
-                        <CheckCircle2 className="w-3.5 h-3.5" />
-                        {searchRes.hits.length} hits from {searchRes.corpusSize} docs in{" "}
-                        {searchRes.latencyMs.toFixed(3)} ms
+                      <div className="text-[11.5px] font-mono text-[#183d2e]">
+                        {searchRes.hits.length} hits from {searchRes.corpusSize} docs · {searchRes.latencyMs.toFixed(3)} ms
                       </div>
                     )}
-                    <div className="space-y-2">
+                    <div className="divide-y divide-[#e4e8e1] border-t border-[#e4e8e1]">
                       {searchRes?.hits.map((h) => (
-                        <div
-                          key={h.document.id}
-                          className="rounded-lg bg-[#080C0F] border border-slate-800 p-3 text-xs space-y-1"
-                        >
-                          <div className="flex items-center justify-between font-mono text-[10px]">
-                            <span className="text-emerald-400">
+                        <div key={h.document.id} className="py-2.5 space-y-1">
+                          <div className="flex justify-between font-mono text-[10.5px]">
+                            <span className="text-[#183d2e] font-medium">
                               {h.document.id} · {h.document.metadata.category}
                             </span>
-                            <span className="text-slate-400">
-                              score {h.score.toFixed(3)}
-                            </span>
+                            <span className="text-[#56605a]">{h.score.toFixed(3)}</span>
                           </div>
-                          <p className="text-slate-300 leading-relaxed text-[11px]">
+                          <p className="text-[12px] text-[#3f4742] leading-relaxed">
                             {h.document.text}
                           </p>
                         </div>
@@ -627,30 +540,23 @@ export default function App() {
                 )}
 
                 {panelTab === "sdk" && (
-                  <div className="space-y-3 text-xs">
-                    <p className="text-slate-300 leading-relaxed">
-                      This browser workbench runs MossRelay&apos;s zero-dependency{" "}
-                      <code className="font-mono text-emerald-300">local-hybrid</code>{" "}
-                      runtime so anyone can test sub-10ms retrieval and interruption
-                      recovery with zero keys. Once Moss Inference credits are attached,
-                      set <code className="font-mono">MOSS_PROJECT_ID</code> and{" "}
-                      <code className="font-mono">MOSS_PROJECT_KEY</code> to swap into live{" "}
-                      <code className="font-mono text-emerald-300">moss/fastlane-1</code>:
+                  <div className="space-y-3 text-[12.5px]">
+                    <p className="text-[#3f4742] leading-relaxed">
+                      Runs the zero-dependency <code className="text-[#183d2e]">local-hybrid</code> runtime in-browser. Set <code>MOSS_PROJECT_ID</code> and <code>MOSS_PROJECT_KEY</code> to connect live <code>moss/fastlane-1</code>:
                     </p>
-                    <pre className="p-3 rounded-lg bg-[#080C0F] border border-slate-800 text-[11px] font-mono text-slate-300 overflow-x-auto leading-relaxed">
+                    <pre className="p-3 rounded-[4px] bg-[#edf0eb] border border-[#c9d0c6] text-[11px] font-mono text-[#1e2421] overflow-x-auto leading-relaxed">
                       {rt?.adapter.getLiveSnippet()}
                     </pre>
                   </div>
                 )}
               </div>
-            </div>
+            </aside>
           </div>
         )}
       </main>
 
-      <footer className="border-t border-slate-800/70 py-4 px-6 text-center text-[11px] text-slate-500">
-        MossRelay · MIT License · Built for Moss Inference Hackathon 2027 (Long-Horizon Agents) ·
-        Honest mode: runs local-hybrid BM25+vector in-browser; live Moss cloud ready via env keys.
+      <footer className="border-t border-[#c9d0c6] py-4 px-5 text-center text-[11.5px] text-[#56605a]">
+        MossRelay · MIT License · Moss Inference Hackathon 2027 · Local-hybrid BM25 + vector in-browser; live Moss cloud via env keys.
       </footer>
     </div>
   );
